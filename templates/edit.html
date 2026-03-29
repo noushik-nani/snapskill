@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <span class="page-title">✏️ Edit Skill</span>
+  <a href="{{ url_for('index') }}" class="btn btn-ghost">← Back</a>
+</div>
+
+<div class="card">
+  <form method="POST">
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label for="name">SKILL NAME *</label>
+        <input type="text" id="name" name="name" value="{{ skill.name }}" required/>
+      </div>
+
+      <div class="form-group">
+        <label for="category">CATEGORY *</label>
+        <select id="category" name="category" required>
+          {% for cat in ['Web Development','Data Science','Machine Learning','Database','DevOps','Mobile Dev','Programming Language','Tools & Version Control','Other'] %}
+          <option {{ 'selected' if cat == skill.category }}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group form-full">
+        <label for="level">CONFIDENCE LEVEL (current: {{ skill.level }}/5)</label>
+        <input type="range" id="level" name="level" min="1" max="5" value="{{ skill.level }}"
+               oninput="updateStars(this.value)" style="width:100%;accent-color:var(--accent)"/>
+        <div class="level-preview" id="stars">
+          {% for i in range(1,6) %}
+          <span class="star {{ 'lit' if i <= skill.level }}" id="s{{ i }}">⭐</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="project">MINI PROJECT / USE CASE</label>
+        <input type="text" id="project" name="project" value="{{ skill.project or '' }}"/>
+      </div>
+
+      <div class="form-group">
+        <label for="notes">NOTES / RESOURCES</label>
+        <input type="text" id="notes" name="notes" value="{{ skill.notes or '' }}"/>
+      </div>
+
+    </div>
+
+    <div style="display:flex;gap:.8rem;margin-top:1.5rem;">
+      <button type="submit" class="btn btn-primary">Update Skill ✓</button>
+      <a href="{{ url_for('index') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+function updateStars(v){
+  for(let i=1;i<=5;i++){
+    document.getElementById('s'+i).classList.toggle('lit', i<=v);
+  }
+}
+</script>
+{% endblock %}

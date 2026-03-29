@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <span class="stat-label">Total Skills</span>
+    <span class="stat-value accent">{{ total }}</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Avg Confidence</span>
+    <span class="stat-value green">{{ avg_lvl }}<span style="font-size:1rem;color:var(--muted)">/5</span></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Top Category</span>
+    <span class="stat-value yellow" style="font-size:1.2rem;margin-top:.2rem">{{ top_cat }}</span>
+  </div>
+</div>
+
+<!-- CAT BREAKDOWN -->
+{% if cats %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <div style="font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem;">Category Breakdown</div>
+  <div class="cat-bars">
+    {% for cat, cnt in cats.items() %}
+    <div class="cat-row">
+      <span class="cat-name">{{ cat }}</span>
+      <div class="bar-bg"><div class="bar-fill" style="width:{{ (cnt/total*100)|int }}%"></div></div>
+      <span class="cat-count">{{ cnt }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- SKILL TABLE -->
+<div class="card">
+  <div class="page-header">
+    <span class="page-title">My Skills</span>
+    <a href="{{ url_for('add_skill') }}" class="btn btn-primary">+ Add Skill</a>
+  </div>
+
+  {% if skills %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Skill</th>
+          <th>Category</th>
+          <th>Confidence</th>
+          <th>Project</th>
+          <th>Added</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in skills %}
+        <tr>
+          <td style="color:var(--muted);font-family:var(--mono);font-size:.8rem">{{ loop.index }}</td>
+          <td style="font-weight:700">{{ s.name }}</td>
+          <td><span class="badge">{{ s.category }}</span></td>
+          <td>
+            <div class="dots">
+              {% for i in range(1,6) %}
+              <div class="dot {{ 'on' if i <= s.level }}"></div>
+              {% endfor %}
+            </div>
+          </td>
+          <td style="color:var(--muted);font-size:.85rem">{{ s.project or '—' }}</td>
+          <td style="color:var(--muted);font-family:var(--mono);font-size:.78rem">{{ s.added_on[:10] }}</td>
+          <td>
+            <div style="display:flex;gap:.4rem;">
+              <a href="{{ url_for('view_skill', skill_id=s.id) }}" class="btn btn-sm btn-view">View</a>
+              <a href="{{ url_for('edit_skill', skill_id=s.id) }}" class="btn btn-sm btn-edit">Edit</a>
+              <a href="{{ url_for('delete_skill', skill_id=s.id) }}" class="btn btn-sm btn-del"
+                 onclick="return confirm('Delete {{ s.name }}?')">Del</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <big>📭</big>
+    No skills logged yet. <a href="{{ url_for('add_skill') }}" style="color:var(--accent)">Add your first one!</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
